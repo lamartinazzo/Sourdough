@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18211e">
+<title>Sourdough Journal</title>
+<style>
+:root{--bg:#f3f5f2;--panel:#fff;--ink:#1b2521;--muted:#718078;--line:#e2e8e3;--green:#28765a;--green2:#e4f1e9;--dark:#18211e;--amber:#b87932;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
+header{background:var(--dark);color:white;padding:20px 18px 18px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:12px;background:#2c4439;display:grid;place-items:center;font-size:20px}
+h1{font-size:19px;margin:0;font-weight:750;letter-spacing:-.3px}.sub{font-size:12px;color:#b7c6bd;margin-top:3px}
+main{max-width:760px;margin:auto;padding:16px}.view{display:none}.view.active{display:block}
+h2{font-size:23px;letter-spacing:-.5px;margin:6px 0 4px}.intro{color:var(--muted);margin:0 0 16px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #17251c08}
+.stat{font-size:25px;font-weight:750;letter-spacing:-.7px;margin-top:7px}.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;font-weight:700}
+.card h3{font-size:15px;margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row.wrap{flex-wrap:wrap}
+button,.btn{border:0;border-radius:12px;background:var(--green);color:white;padding:12px 14px;font-weight:650;font-size:14px;cursor:pointer}.secondary{background:var(--green2);color:var(--green)}.ghost{background:#f0f3f0;color:var(--ink)}.danger{background:#fbe9e7;color:#a33b32}.full{width:100%}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:transparent;color:#69766e;padding:7px 4px;flex:1;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+nav button b{font-size:19px;font-weight:500}nav button.active{color:var(--green)}
+label{display:block;font-size:12px;font-weight:650;color:#536159;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #dbe3dc;border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);font:14px inherit;min-height:43px}
+textarea{min-height:78px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.wide{grid-column:1/-1}
+.pill{display:inline-block;background:var(--green2);color:var(--green);font-size:11px;font-weight:700;border-radius:30px;padding:5px 9px}
+.item{padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.item strong{font-size:14px}.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+.timer{font-size:34px;font-weight:750;letter-spacing:-1px;text-align:center;padding:8px}
+.progress{height:7px;background:#e8eee9;border-radius:10px;overflow:hidden}.progress span{display:block;height:100%;background:var(--green);width:0}
+img.thumb{width:66px;height:66px;object-fit:cover;border-radius:12px}
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#1b2922;color:white;padding:10px 15px;border-radius:30px;font-size:13px;display:none;z-index:20;white-space:nowrap}
+@media(min-width:600px){main{padding:24px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">♨</div><div><h1>Sourdough Journal</h1><div class="sub">Seu laboratório de fermentação natural</div></div></div></header>
+<main>
+<section id="home" class="view active">
+ <h2>Visão geral</h2><p class="intro">Acompanhe seu levain, suas massas e sua evolução.</p>
+ <div class="grid">
+  <div class="card"><div class="label">Receitas salvas</div><div class="stat" id="statRecipes">0</div></div>
+  <div class="card"><div class="label">Fornadas registradas</div><div class="stat" id="statBakes">0</div></div>
+  <div class="card"><div class="label">Alimentações</div><div class="stat" id="statFeeds">0</div></div>
+  <div class="card"><div class="label">Fermentação ativa</div><div class="stat" id="statActive">0</div></div>
+ </div>
+ <div class="card"><div class="row"><h3>Atalhos</h3><span class="pill">Comece por aqui</span></div>
+  <div class="grid">
+   <button class="secondary" onclick="show('levain')">＋ Alimentar levain</button>
+   <button class="secondary" onclick="show('recipes')">＋ Nova receita</button>
+   <button class="secondary" onclick="show('fermentation')">＋ Iniciar fermentação</button>
+   <button class="secondary" onclick="show('journal')">＋ Registrar fornada</button>
+  </div>
+ </div>
+ <div class="card"><h3>Atividade recente</h3><div id="recent" class="empty">Seus registros aparecerão aqui.</div></div>
+ <div class="card"><h3>Backup dos seus dados</h3><p class="small muted">Exporte um arquivo JSON para guardar receitas, registros e fotos. Faça backups periódicos.</p><button class="full" onclick="exportBackup()">Exportar backup</button></div>
+</section>
+
+<section id="levain" class="view">
+ <h2>Controle do levain</h2><p class="intro">Registre alimentações e acompanhe o comportamento do fermento.</p>
+ <div class="card">
+  <h3>Nova alimentação</h3>
+  <form id="feedForm">
+   <div class="formgrid">
+    <div><label>Levain (g)</label><input id="feedStarter" type="number" step=".1" value="50" required></div>
+    <div><label>Farinha (g)</label><input id="feedFlour" type="number" step=".1" value="80" required></div>
+    <div><label>Água (g)</label><input id="feedWater" type="number" step=".1" value="100" required></div>
+    <div><label>Temperatura (°C)</label><input id="feedTemp" type="number" step=".1" placeholder="Ex.: 24"></div>
+    <div class="wide"><label>Observações</label><textarea id="feedNotes" placeholder="Farinha usada, aroma, consistência..."></textarea></div>
+   </div>
+   <div class="card" style="background:#f5f8f5;margin:12px 0"><div class="label">Proporção calculada</div><strong id="feedRatio">1 : 1,6 : 2</strong><div class="small muted" id="feedHydration">Hidratação: 125%</div></div>
+   <button class="full">Salvar alimentação</button>
+  </form>
+ </div>
+ <div class="card"><h3>Histórico de alimentações</h3><div id="feedList" class="empty">Nenhuma alimentação registrada.</div></div>
+</section>
+
+<section id="recipes" class="view">
+ <h2>Receitas</h2><p class="intro">Guarde fórmulas e ajuste a escala da massa.</p>
+ <div class="card"><h3>Nova receita</h3>
+  <form id="recipeForm">
+   <label>Nome da receita</label><input id="recipeName" required placeholder="Ex.: Schiacciata">
+   <label>Categoria</label><select id="recipeCategory"><option>Pão</option><option>Schiacciata</option><option>Focaccia</option><option>Outro</option></select>
+   <div class="formgrid">
+    <div><label>Farinha (g)</label><input id="rFlour" type="number" value="500" min="1" required></div>
+    <div><label>Água (g)</label><input id="rWater" type="number" value="375" min="0" required></div>
+    <div><label>Levain (g)</label><input id="rStarter" type="number" value="100" min="0"></div>
+    <div><label>Sal (g)</label><input id="rSalt" type="number" value="10" min="0"></div>
+    <div><label>Azeite/outros (g)</label><input id="rOther" type="number" value="0" min="0"></div>
+    <div><label>Rendimento (unidades)</label><input id="rYield" type="number" value="1" min="1"></div>
+   </div>
+   <label>Modo de preparo</label><textarea id="recipeMethod" placeholder="Etapas, tempos e temperaturas..."></textarea>
+   <button class="full">Salvar receita</button>
+  </form>
+ </div>
+ <div class="card"><h3>Suas receitas</h3><div id="recipeList" class="empty">Nenhuma receita salva.</div></div>
+ <div class="card"><h3>Calculadora de escala</h3><label>Selecione uma receita</label><select id="scaleRecipe"></select><label>Farinha desejada (g)</label><input id="scaleFlour" type="number" value="750" min="1"><div id="scaleResult" class="item muted">Escolha uma receita para calcular.</div></div>
+</section>
+
+<section id="fermentation" class="view">
+ <h2>Fermentação</h2><p class="intro">Registre etapas e acompanhe o tempo decorrido.</p>
+ <div class="card"><h3>Nova sessão</h3>
+  <form id="fermentForm">
+   <label>Nome / receita</label><input id="fermentName" required placeholder="Ex.: Schiacciata de domingo">
+   <div class="formgrid"><div><label>Temperatura da massa (°C)</label><input id="fermentTemp" type="number" step=".1" placeholder="23"></div><div><label>Temperatura ambiente (°C)</label><input id="fermentAmbient" type="number" step=".1" placeholder="24"></div></div>
+   <label>Observações iniciais</label><textarea id="fermentNotes"></textarea>
+   <button class="full">Iniciar fermentação</button>
+  </form>
+ </div>
+ <div id="activeFerments"></div>
+ <div class="card"><h3>Histórico de sessões</h3><div id="fermentHistory" class="empty">Nenhuma sessão concluída.</div></div>
+</section>
+
+<section id="journal" class="view">
+ <h2>Diário de fornadas</h2><p class="intro">Documente o resultado e aprenda com cada fornada.</p>
+ <div class="card"><h3>Registrar fornada</h3>
+  <form id="bakeForm">
+   <label>Nome</label><input id="bakeName" required placeholder="Ex.: Pão de domingo">
+   <div class="formgrid"><div><label>Data</label><input id="bakeDate" type="date" required></div><div><label>Nota geral (0–10)</label><input id="bakeScore" type="number" min="0" max="10" step=".5"></div>
+   <div><label>Hidratação (%)</label><input id="bakeHydration" type="number" step=".1"></div><div><label>Fermentação total (h)</label><input id="bakeTime" type="number" step=".1"></div>
+   <div><label>Temperatura da massa (°C)</label><input id="bakeTemp" type="number" step=".1"></div><div><label>Temperatura do forno (°C)</label><input id="bakeOven" type="number"></div></div>
+   <label>Resultado / observações</label><textarea id="bakeNotes" placeholder="Miolo, alvéolos, crosta, sabor, pontos a melhorar..."></textarea>
+   <label>Foto do pão (opcional)</label><input id="bakePhoto" type="file" accept="image/*">
+   <button class="full">Salvar fornada</button>
+  </form>
+ </div>
+ <div class="card"><h3>Histórico e evolução</h3><div id="bakeList" class="empty">Nenhuma fornada registrada.</div></div>
+</section>
+
+<section id="backup" class="view">
+ <h2>Dados e backup</h2><p class="intro">Seus dados ficam neste navegador. Exporte backups para não perder seu histórico.</p>
+ <div class="card"><h3>Exportar</h3><p class="small muted">Gera um arquivo JSON com seus dados e imagens registradas.</p><button class="full" onclick="exportBackup()">Exportar backup JSON</button></div>
+ <div class="card"><h3>Restaurar backup</h3><p class="small muted">A restauração substitui os dados atualmente salvos neste navegador.</p><input id="importFile" type="file" accept=".json,application/json"><button class="full" style="margin-top:10px" onclick="importBackup()">Restaurar backup</button></div>
+ <div class="card"><h3>Armazenamento</h3><div id="storageInfo" class="small muted">Dados salvos localmente neste navegador.</div><button class="danger full" style="margin-top:14px" onclick="clearAll()">Apagar todos os dados</button></div>
+ <div class="card"><h3>Sobre esta versão</h3><p class="small muted">Sourdough Journal · versão inicial. Não sincroniza automaticamente entre dispositivos. O backup é manual.</p></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-view="home" onclick="show('home')"><b>⌂</b>Início</button>
+ <button data-view="levain" onclick="show('levain')"><b>◉</b>Levain</button>
+ <button data-view="recipes" onclick="show('recipes')"><b>▤</b>Receitas</button>
+ <button data-view="fermentation" onclick="show('fermentation')"><b>◷</b>Fermentação</button>
+ <button data-view="journal" onclick="show('journal')"><b>▧</b>Diário</button>
+ <button data-view="backup" onclick="show('backup')"><b>↥</b>Backup</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const DB='sourdoughJournal_v1';
+let data={feeds:[],recipes:[],ferments:[],bakes:[]};
+let db;
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{req.result.createObjectStore('state')};req.onsuccess=()=>{db=req.result;resolve()};req.onerror=()=>reject(req.error)})}
+function load(){return new Promise(resolve=>{const tx=db.transaction('state','readonly'),r=tx.objectStore('state').get('data');r.onsuccess=()=>{if(r.result)data=r.result;resolve()};r.onerror=()=>resolve()})}
+function save(){return new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').put(data,'data');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function fmtDate(d){return new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));render();window.scrollTo(0,0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ document.getElementById('statRecipes').textContent=data.recipes.length;document.getElementById('statBakes').textContent=data.bakes.length;document.getElementById('statFeeds').textContent=data.feeds.length;document.getElementById('statActive').textContent=data.ferments.filter(x=>!x.end).length;
+ const recent=[...data.bakes.map(x=>({date:x.created,label:'Fornada: '+x.name})),...data.feeds.map(x=>({date:x.created,label:'Alimentação do levain'})),...data.recipes.map(x=>({date:x.created,label:'Receita: '+x.name}))].sort((a,b)=>b.date-a.date).slice(0,5);
+ document.getElementById('recent').innerHTML=recent.length?recent.map(x=>`<div class="item"><strong>${esc(x.label)}</strong><div class="small muted">${fmtDate(x.date)}</div></div>`).join(''):'Seus registros aparecerão aqui.';
+ document.getElementById('feedList').innerHTML=data.feeds.length?[...data.feeds].reverse().map(x=>`<div class="item"><div class="row"><strong>${x.starter}g + ${x.flour}g + ${x.water}g</strong><span class="small muted">${fmtDate(x.created)}</span></div><div class="small muted">Proporção 1 : ${(x.flour/x.starter).toFixed(2)} : ${(x.water/x.starter).toFixed(2)} · Hidratação ${((x.water/x.flour)*100).toFixed(0)}% ${x.temp? ' · '+x.temp+' °C':''}</div>${x.notes?`<div class="small">${esc(x.notes)}</div>`:''}</div>`).join(''):'Nenhuma alimentação registrada.';
+ document.getElementById('recipeList').innerHTML=data.recipes.length?[...data.recipes].reverse().map(x=>`<div class="item"><div class="row"><strong>${esc(x.name)}</strong><button class="danger" onclick="del('recipes','${x.id}')">Excluir</button></div><div class="small muted">${esc(x.category)} · ${x.flour}g farinha · ${((x.water/x.flour)*100).toFixed(1)}% hidratação · ${x.yield} unidade(s)</div><div class="small">${esc(x.method)}</div></div>`).join(''):'Nenhuma receita salva.';
+ const sel=document.getElementById('scaleRecipe');let old=sel.value;sel.innerHTML='<option value="">Selecione...</option>'+data.recipes.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');sel.value=old;
+ document.getElementById('bakeList').innerHTML=data.bakes.length?[...data.bakes].reverse().map(x=>`<div class="item"><div class="row">${x.photo?`<img class="thumb" src="${x.photo}">`:''}<div style="flex:1"><strong>${esc(x.name)}</strong><div class="small muted">${x.date||''} · Nota ${x.score||'—'}/10</div></div><button class="danger" onclick="del('bakes','${x.id}')">Excluir</button></div><div class="small muted">${x.hydration?x.hydration+'% hidratação · ':''}${x.time?x.time+'h fermentação':''}</div><div class="small">${esc(x.notes)}</div></div>`).join(''):'Nenhuma fornada registrada.';
+ const active=data.ferments.filter(x=>!x.end);document.getElementById('activeFerments').innerHTML=active.map(x=>`<div class="card"><div class="row"><h3>${esc(x.name)}</h3><span class="pill">Em andamento</span></div><div class="timer" id="timer-${x.id}">--:--:--</div><div class="small muted">Início: ${fmtDate(x.start)} · Massa: ${x.temp||'—'} °C</div><label>Adicionar etapa</label><div class="row"><select id="step-${x.id}"><option>Autólise / descanso</option><option>Stretch and fold</option><option>Coil fold</option><option>Fermentação em bloco</option><option>Pré-modelagem</option><option>Modelagem</option><option>Fermentação final</option><option>Entrada no forno</option><option>Outra</option></select><button class="secondary" onclick="addStep('${x.id}')">Registrar</button></div><div class="small">${(x.steps||[]).map(s=>`• ${esc(s.name)} — ${fmtDate(s.date)}`).join('<br>')}</div><button class="full" style="margin-top:12px" onclick="finishFerment('${x.id}')">Concluir sessão</button></div>`).join('');
+ document.getElementById('fermentHistory').innerHTML=data.ferments.filter(x=>x.end).reverse().map(x=>`<div class="item"><strong>${esc(x.name)}</strong><div class="small muted">${fmtDate(x.start)} · Duração ${(x.end-x.start)/3600000|0}h</div></div>`).join('')||'Nenhuma sessão concluída.';
+ document.getElementById('storageInfo').textContent=`${data.recipes.length} receitas · ${data.feeds.length} alimentações · ${data.ferments.length} sessões · ${data.bakes.length} fornadas. Armazenamento local do navegador.`;
+ updateRatio();scaleCalc();updateTimers();
+}
+function del(type,key){if(confirm('Excluir este registro?')){data[type]=data[type].filter(x=>x.id!==key);save().then(()=>{render();toast('Registro excluído')})}}
+function updateRatio(){let s=+feedStarter.value||0,f=+feedFlour.value||0,w=+feedWater.value||0;if(s>0&&f>=0){feedRatio.textContent=`1 : ${(f/s).toFixed(2)} : ${(w/s).toFixed(2)}`;feedHydration.textContent=`Hidratação: ${f?((w/f)*100).toFixed(1):'—'}%`}}
+['feedStarter','feedFlour','feedWater'].forEach(k=>document.getElementById(k).addEventListener('input',updateRatio));
+feedForm.onsubmit=async e=>{e.preventDefault();data.feeds.push({id:id(),starter:+feedStarter.value,flour:+feedFlour.value,water:+feedWater.value,temp:feedTemp.value,notes:feedNotes.value,created:Date.now()});await save();e.target.reset();feedStarter.value=50;feedFlour.value=80;feedWater.value=100;render();toast('Alimentação salva')};
+recipeForm.onsubmit=async e=>{e.preventDefault();data.recipes.push({id:id(),name:recipeName.value,category:recipeCategory.value,flour:+rFlour.value,water:+rWater.value,starter:+rStarter.value,salt:+rSalt.value,other:+rOther.value,yield:+rYield.value,method:recipeMethod.value,created:Date.now()});await save();e.target.reset();render();toast('Receita salva')};
+function scaleCalc(){let r=data.recipes.find(x=>x.id===scaleRecipe.value),target=+scaleFlour.value;document.getElementById('scaleResult').innerHTML=r&&target>0?`<strong>${esc(r.name)} · escala ${ (target/r.flour).toFixed(2)}×</strong><br>Farinha: ${target.toFixed(1)}g · Água: ${(r.water*target/r.flour).toFixed(1)}g · Levain: ${(r.starter*target/r.flour).toFixed(1)}g · Sal: ${(r.salt*target/r.flour).toFixed(1)}g · Outros: ${(r.other*target/r.flour).toFixed(1)}g`:'Escolha uma receita para calcular.'}
+scaleRecipe.onchange=scaleCalc;scaleFlour.oninput=scaleCalc;
+fermentForm.onsubmit=async e=>{e.preventDefault();data.ferments.push({id:id(),name:fermentName.value,temp:fermentTemp.value,ambient:fermentAmbient.value,notes:fermentNotes.value,start:Date.now(),steps:[]});await save();e.target.reset();render();toast('Fermentação iniciada')};
+function addStep(k){let f=data.ferments.find(x=>x.id===k);f.steps.push({name:document.getElementById('step-'+k).value,date:Date.now()});save().then(()=>{render();toast('Etapa registrada')})}
+function finishFerment(k){let f=data.ferments.find(x=>x.id===k);f.end=Date.now();save().then(()=>{render();toast('Sessão concluída')})}
+function updateTimers(){data.ferments.filter(x=>!x.end).forEach(x=>{let el=document.getElementById('timer-'+x.id);if(el){let sec=Math.floor((Date.now()-x.start)/1000),h=String(Math.floor(sec/3600)).padStart(2,'0'),m=String(Math.floor(sec%3600/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');el.textContent=`${h}:${m}:${s}`}})}
+setInterval(updateTimers,1000);
+bakeDate.value=new Date().toISOString().slice(0,10);
+bakeForm.onsubmit=async e=>{e.preventDefault();let file=bakePhoto.files[0],photo=file?await new Promise(res=>{let r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(file)}):null;data.bakes.push({id:id(),name:bakeName.value,date:bakeDate.value,score:bakeScore.value,hydration:bakeHydration.value,time:bakeTime.value,temp:bakeTemp.value,oven:bakeOven.value,notes:bakeNotes.value,photo,created:Date.now()});await save();e.target.reset();bakeDate.value=new Date().toISOString().slice(0,10);render();toast('Fornada registrada')};
+function exportBackup(){let blob=new Blob([JSON.stringify({app:'Sourdough Journal',version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sourdough-journal-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup exportado')}
+async function importBackup(){let f=importFile.files[0];if(!f){toast('Escolha um arquivo JSON');return}try{let obj=JSON.parse(await f.text());if(!obj.data||!Array.isArray(obj.data.recipes))throw Error();if(!confirm('Isso substituirá todos os registros atuais. Continuar?'))return;data={feeds:[],recipes:[],ferments:[],bakes:[],...obj.data};await save();render();toast('Backup restaurado')}catch(e){alert('Não foi possível ler esse backup. Verifique o arquivo.')}}
+function clearAll(){if(confirm('Apagar permanentemente todos os registros deste navegador? Exporte um backup antes, se necessário.')){data={feeds:[],recipes:[],ferments:[],bakes:[]};save().then(()=>{render();toast('Dados apagados')})}}
+(async()=>{await openDB();await load();render()})().catch(()=>alert('Este navegador não conseguiu iniciar o armazenamento local. Abra em Safari atualizado.'));
+</script>
+</body></html>
